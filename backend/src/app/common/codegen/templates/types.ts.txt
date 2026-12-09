@@ -1,0 +1,15 @@
+export interface ParamMap { arg: string; name: string; in: 'path' | 'query' | 'header' | 'cookie'; required: boolean }
+export interface Pagination { style: 'offset' | 'page' | 'cursor'; params: string[]; hint: string }
+export interface Operation {
+  toolName: string; operationId: string; method: string; path: string; summary: string; description: string; tags: string[];
+  params: ParamMap[]; body: { contentType: string; required: boolean } | null;
+  inputSchema: any; security: string[][]; scopes: Record<string, string[]>; pagination: Pagination | null;
+  responseSchema: any; successStatus: string | null; example: Record<string, unknown>;
+}
+export interface AuthScheme {
+  name: string; kind: 'apiKey' | 'http-bearer' | 'http-basic' | 'oauth2-cc' | 'unsupported';
+  in?: 'header' | 'query' | 'cookie'; keyName?: string; tokenUrl?: string; scopes?: string[];
+  /** environment variables that supply the credentials */
+  env: { value?: string; token?: string; username?: string; password?: string; clientId?: string; clientSecret?: string; tokenUrlOverride?: string; scopes?: string };
+}
+export interface Group { name: string; description: string; operations: string[] }

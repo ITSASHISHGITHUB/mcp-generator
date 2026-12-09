@@ -1,0 +1,6 @@
+import { createMockServer } from './mock-server';
+
+const port = Number(process.env.MOCK_PORT || 0);
+createMockServer().listen(port, '127.0.0.1', function (this: any) {
+  console.log(`MOCK_LISTENING ${this.address().port}`);
+});

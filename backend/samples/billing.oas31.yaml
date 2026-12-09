@@ -1,0 +1,237 @@
+openapi: 3.1.0
+info:
+  title: Invoice & Payments API
+  version: 3.0.1
+  description: Customers, invoices, payments and refunds with OAuth2 client-credentials (OpenAPI 3.1 sample written for this project).
+servers:
+  - url: https://billing.example.test/api
+security:
+  - OAuth2: [invoices:read]
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers (cursor pagination)
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerList' } } } }
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a customer
+      security:
+        - OAuth2: [invoices:write]
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCustomer' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
+  /customers/{customerId}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get a customer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, open, paid, void] } }
+        - { name: customer_id, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InvoiceList' } } } }
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Create a draft invoice
+      security:
+        - OAuth2: [invoices:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId, currency, lineItems]
+              properties:
+                customerId: { type: string }
+                currency: { type: string, enum: [USD, EUR, INR, GBP] }
+                dueDate: { type: string, format: date }
+                lineItems:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [description, amount]
+                    properties:
+                      description: { type: string }
+                      amount: { type: number, minimum: 0 }
+                      quantity: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Invoice' } } } }
+  /invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get an invoice
+      parameters:
+        - { name: invoiceId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Invoice' } } } }
+  /invoices/{invoiceId}/finalize:
+    post:
+      operationId: finalizeInvoice
+      tags: [invoices]
+      summary: Finalize a draft invoice
+      security:
+        - OAuth2: [invoices:write]
+      parameters:
+        - { name: invoiceId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Invoice' } } } }
+  /invoices/{invoiceId}/void:
+    post:
+      operationId: voidInvoice
+      tags: [invoices]
+      summary: Void an invoice
+      security:
+        - OAuth2: [invoices:write]
+      parameters:
+        - { name: invoiceId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Invoice' } } } }
+  /payments:
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Pay an invoice by card or bank transfer
+      security:
+        - OAuth2: [invoices:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invoiceId, method]
+              properties:
+                invoiceId: { type: string }
+                method:
+                  oneOf:
+                    - type: object
+                      required: [type, cardToken]
+                      properties: { type: { const: card }, cardToken: { type: string } }
+                    - type: object
+                      required: [type, iban]
+                      properties: { type: { const: bank_transfer }, iban: { type: string } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+  /payments/{paymentId}:
+    get:
+      operationId: getPayment
+      tags: [payments]
+      summary: Get a payment
+      parameters:
+        - { name: paymentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+  /payments/{paymentId}/refunds:
+    post:
+      operationId: refundPayment
+      tags: [payments]
+      summary: Refund a payment (fully or partially)
+      security:
+        - OAuth2: [invoices:write]
+      parameters:
+        - { name: paymentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: number, exclusiveMinimum: 0 }
+                reason: { type: [string, 'null'] }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { id: { type: string }, amount: { type: number }, status: { type: string } } } } } }
+  /balance:
+    get:
+      operationId: getBalance
+      tags: [reporting]
+      summary: Account balance (bearer token auth)
+      security:
+        - BearerAuth: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { available: { type: number }, pending: { type: number }, currency: { type: string } } } } } }
+  /webhooks/events:
+    get:
+      operationId: listWebhookEvents
+      tags: [reporting]
+      summary: Recent webhook events (cursor pagination)
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string, enum: [invoice.paid, invoice.voided, payment.refunded] } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string }, type: { type: string }, createdAt: { type: string, format: date-time } } } }, next_cursor: { type: [string, 'null'] } } } } } }
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://billing.example.test/api/oauth/token
+          scopes: { invoices:read: Read invoices, invoices:write: Create and change invoices }
+    BearerAuth: { type: http, scheme: bearer }
+  schemas:
+    NewCustomer:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        address:
+          type: object
+          properties: { line1: { type: string }, city: { type: string }, country: { type: string, minLength: 2, maxLength: 2 } }
+    Customer:
+      allOf:
+        - { $ref: '#/components/schemas/NewCustomer' }
+        - type: object
+          properties: { id: { type: string } }
+    CustomerList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Customer' } }
+        next_cursor: { type: [string, 'null'] }
+    Invoice:
+      type: object
+      properties:
+        id: { type: string }
+        customerId: { type: string }
+        status: { type: string, enum: [draft, open, paid, void] }
+        total: { type: number }
+        currency: { type: string }
+    InvoiceList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Invoice' } }
+        next_cursor: { type: [string, 'null'] }
+    Payment:
+      type: object
+      properties:
+        id: { type: string }
+        invoiceId: { type: string }
+        status: { type: string, enum: [succeeded, failed, refunded] }

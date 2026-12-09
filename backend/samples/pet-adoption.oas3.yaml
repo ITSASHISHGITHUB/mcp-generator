@@ -1,0 +1,175 @@
+openapi: 3.0.3
+info:
+  title: Pet Adoption API
+  version: 1.4.0
+  description: Browse adoptable pets, register adoptions and list shelters (sample spec written for this project).
+servers:
+  - url: https://api.pets.example.test/v1
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: pets
+  - name: adoptions
+  - name: shelters
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      tags: [pets]
+      summary: List pets (offset pagination)
+      parameters:
+        - { name: species, in: query, schema: { type: string, enum: [dog, cat, rabbit, bird] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: A page of pets
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PetPage' }
+    post:
+      operationId: createPet
+      tags: [pets]
+      summary: Register a new pet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets/{petId}:
+    parameters:
+      - { name: petId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPet
+      tags: [pets]
+      summary: Get a pet by id
+      responses:
+        '200': { description: The pet, content: { application/json: { schema: { $ref: '#/components/schemas/Pet' } } } }
+        '404': { description: Not found }
+    put:
+      operationId: updatePet
+      tags: [pets]
+      summary: Replace a pet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Pet' } } } }
+    delete:
+      operationId: deletePet
+      tags: [pets]
+      summary: Remove a pet
+      responses:
+        '204': { description: Deleted }
+  /pets/{petId}/photos:
+    get:
+      operationId: listPetPhotos
+      tags: [pets]
+      summary: List photos of a pet
+      parameters:
+        - { name: petId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: object, properties: { url: { type: string, format: uri }, caption: { type: string, nullable: true } } }
+  /adoptions:
+    post:
+      operationId: createAdoption
+      tags: [adoptions]
+      summary: Adopt a pet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [petId, adopterName, email]
+              properties:
+                petId: { type: string }
+                adopterName: { type: string, minLength: 2 }
+                email: { type: string, format: email }
+                notes: { type: string }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Adoption' } } } }
+  /adoptions/{adoptionId}:
+    get:
+      operationId: getAdoption
+      tags: [adoptions]
+      summary: Get an adoption record
+      parameters:
+        - { name: adoptionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Adoption' } } } }
+  /shelters:
+    get:
+      operationId: listShelters
+      tags: [shelters]
+      summary: List shelters
+      parameters:
+        - { name: city, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Shelters
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Shelter' } }
+  /health:
+    get:
+      operationId: healthCheck
+      tags: [shelters]
+      summary: Liveness probe (no auth)
+      security: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [ok] } } } } } }
+components:
+  securitySchemes:
+    ApiKeyAuth: { type: apiKey, in: header, name: X-API-Key }
+  schemas:
+    NewPet:
+      type: object
+      required: [name, species]
+      properties:
+        name: { type: string, minLength: 1 }
+        species: { type: string, enum: [dog, cat, rabbit, bird] }
+        ageYears: { type: number, minimum: 0 }
+        vaccinated: { type: boolean }
+        tags: { type: array, items: { type: string } }
+    Pet:
+      allOf:
+        - { $ref: '#/components/schemas/NewPet' }
+        - type: object
+          properties:
+            id: { type: string }
+            createdAt: { type: string, format: date-time }
+    PetPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Pet' } }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    Adoption:
+      type: object
+      properties:
+        id: { type: string }
+        petId: { type: string }
+        adopterName: { type: string }
+        status: { type: string, enum: [pending, approved, rejected] }
+    Shelter:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        city: { type: string }

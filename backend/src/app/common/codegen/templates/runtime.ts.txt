@@ -1,0 +1,162 @@
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
+import { API, AUTH } from './manifest';
+import type { AuthScheme, Operation } from './types';
+
+export interface ToolResult { content: { type: 'text'; text: string }[]; isError?: boolean }
+
+const ajv = new (Ajv as any)({ allErrors: true, strict: false });
+(addFormats as any)(ajv);
+const validators = new Map<string, any>();
+
+export const text = (o: unknown, isError = false): ToolResult => ({ content: [{ type: 'text', text: JSON.stringify(o, null, 2) }], ...(isError ? { isError: true } : {}) });
+
+export function validate(op: Operation, args: unknown): string | null {
+  let v = validators.get(op.toolName);
+  if (!v) validators.set(op.toolName, (v = ajv.compile(op.inputSchema)));
+  if (v(args)) return null;
+  return (v.errors || []).map((e: any) => `${e.instancePath || '(arguments)'} ${e.message}`).join('; ');
+}
+
+export const baseUrl = (env: NodeJS.ProcessEnv = process.env) => (env.API_BASE_URL || API.baseUrl).replace(/\/$/, '');
+
+const tokenCache = new Map<string, { token: string; exp: number }>();
+
+function configured(s: AuthScheme, env: NodeJS.ProcessEnv): boolean {
+  switch (s.kind) {
+    case 'apiKey': return !!env[s.env.value!];
+    case 'http-bearer': return !!env[s.env.token!];
+    case 'http-basic': return !!env[s.env.username!] && !!env[s.env.password!];
+    case 'oauth2-cc': return !!(env[s.env.token!] || (env[s.env.clientId!] && env[s.env.clientSecret!]));
+    default: return false;
+  }
+}
+
+function tokenEndpoint(s: AuthScheme, env: NodeJS.ProcessEnv): string {
+  const override = env[s.env.tokenUrlOverride!];
+  if (override) return override;
+  const spec = s.tokenUrl || '';
+  if (!env.API_BASE_URL) return /^https?:/.test(spec) ? spec : baseUrl(env) + (spec.startsWith('/') ? '' : '/') + spec;
+  // API_BASE_URL points at a different host (e.g. the local mock): keep the token path relative to the API base path
+  const specBase = new URL(API.baseUrl).pathname.replace(/\/$/, '');
+  const p = /^https?:/.test(spec) ? new URL(spec).pathname : spec;
+  return baseUrl(env) + (p.startsWith(specBase) ? p.slice(specBase.length) : p);
+}
+
+async function oauthToken(s: AuthScheme, scopes: string[], env: NodeJS.ProcessEnv): Promise<string> {
+  const preset = env[s.env.token!];
+  if (preset) return preset;
+  const key = `${s.name}:${scopes.join(' ')}`;
+  const hit = tokenCache.get(key);
+  if (hit && hit.exp > Date.now() + 5000) return hit.token;
+  const url = tokenEndpoint(s, env);
+  const body = new URLSearchParams({ grant_type: 'client_credentials' });
+  const sc = env[s.env.scopes!] || scopes.join(' ');
+  if (sc) body.set('scope', sc);
+  const basic = Buffer.from(`${env[s.env.clientId!]}:${env[s.env.clientSecret!]}`).toString('base64');
+  const res = await fetch(url, { method: 'POST', headers: { authorization: `Basic ${basic}`, 'content-type': 'application/x-www-form-urlencoded' }, body });
+  if (!res.ok) throw new Error(`OAuth2 token request failed with HTTP ${res.status}`);
+  const j: any = await res.json();
+  tokenCache.set(key, { token: j.access_token, exp: Date.now() + (j.expires_in ?? 300) * 1000 });
+  return j.access_token;
+}
+
+/** Picks the first security alternative whose credentials are all present in the environment. */
+async function applyAuth(op: Operation, headers: Record<string, string>, query: URLSearchParams, env: NodeJS.ProcessEnv): Promise<string[] | null> {
+  if (!op.security.length) return null; // public endpoint
+  const schemes = (n: string) => AUTH.find((a) => a.name === n)!;
+  const alt = op.security.find((names) => names.every((n) => schemes(n) && configured(schemes(n), env)));
+  if (!alt) {
+    const first = op.security[0].map((n) => schemes(n));
+    return first.flatMap((s) => Object.values(s?.env ?? {}).filter((v): v is string => !!v && !/URL|SCOPES/.test(v)));
+  }
+  for (const n of alt) {
+    const s = schemes(n);
+    if (s.kind === 'apiKey') {
+      const v = env[s.env.value!]!;
+      if (s.in === 'header') headers[s.keyName!] = v; else if (s.in === 'query') query.set(s.keyName!, v); else headers.cookie = `${s.keyName}=${v}`;
+    } else if (s.kind === 'http-bearer') headers.authorization = `Bearer ${env[s.env.token!]}`;
+    else if (s.kind === 'http-basic') headers.authorization = `Basic ${Buffer.from(`${env[s.env.username!]}:${env[s.env.password!]}`).toString('base64')}`;
+    else if (s.kind === 'oauth2-cc') headers.authorization = `Bearer ${await oauthToken(s, op.scopes[n] ?? [], env)}`;
+  }
+  return null;
+}
+
+const HINTS: Record<number, [string, string]> = {
+  400: ['bad_request', 'The API rejected the request. Check argument values against the tool schema.'],
+  401: ['unauthenticated', 'Credentials missing or invalid. Check the environment variables for this API.'],
+  403: ['forbidden', 'Credentials are valid but lack permission (scope/role).'],
+  404: ['not_found', 'The resource does not exist. Verify the identifier (list the collection first).'],
+  409: ['conflict', 'The request conflicts with current state.'],
+  422: ['bad_request', 'The API could not process the payload. Check required fields and formats.'],
+  429: ['rate_limited', 'Rate limited by the API. Wait and retry.'],
+};
+export function mapHttpError(status: number, data: unknown, retryAfter?: string | null): ToolResult {
+  const [kind, hint] = HINTS[status] ?? (status >= 500 ? ['upstream_error', 'The API failed. Retrying later may help.'] : ['http_error', 'Unexpected response status.']);
+  const d: any = data;
+  const message = (d && typeof d === 'object' && (d.message || d.error?.message || (typeof d.error === 'string' ? d.error : ''))) || `HTTP ${status}`;
+  return text({ error: { status, kind, message, hint, ...(retryAfter ? { retryAfterSeconds: Number(retryAfter) || retryAfter } : {}), details: data } }, true);
+}
+
+const CURSOR_KEYS = ['next_cursor', 'nextCursor', 'next_page_token', 'nextPageToken', 'next', 'cursor'];
+/** Tells the model how to fetch the next page (derived from the spec's pagination parameters + the response). */
+export function paginationHint(op: Operation, args: Record<string, any>, data: any) {
+  const p = op.pagination;
+  if (!p) return undefined;
+  const list = Array.isArray(data) ? data : Object.values(data ?? {}).find(Array.isArray) as unknown[] | undefined;
+  const n = list?.length ?? 0;
+  if (p.style === 'cursor') {
+    const key = CURSOR_KEYS.find((k) => data && typeof data === 'object' && data[k] != null);
+    const cp = p.params.find((x) => /cursor|token|after/i.test(x)) ?? 'cursor';
+    return key ? { hasMore: true, nextArgs: { [cp]: data[key] }, note: `pass ${cp} to get the next page` } : { hasMore: false };
+  }
+  if (p.style === 'offset') {
+    const limit = Number(args.limit ?? args.size ?? n) || n; const off = Number(args.offset ?? 0);
+    const total = typeof data?.total === 'number' ? data.total : undefined;
+    const more = total !== undefined ? off + n < total : n > 0 && n >= limit;
+    return more ? { hasMore: true, nextArgs: { offset: off + n }, note: 'increase offset by the number of items returned' } : { hasMore: false };
+  }
+  const page = Number(args.page ?? 1); const per = Number(args.per_page ?? args.page_size ?? args.size ?? 0);
+  const tp = typeof data?.total_pages === 'number' ? data.total_pages : undefined;
+  const more = tp !== undefined ? page < tp : per > 0 && n >= per;
+  return more ? { hasMore: true, nextArgs: { page: page + 1 }, note: 'request the next page number' } : { hasMore: false };
+}
+
+/** Executes one operation: validate -> build request -> inject auth from env -> call -> map errors / pagination. */
+export async function execute(op: Operation, args: Record<string, any>, env: NodeJS.ProcessEnv = process.env): Promise<ToolResult> {
+  const bad = validate(op, args);
+  if (bad) return text({ error: { kind: 'invalid_arguments', message: bad, hint: 'Fix the arguments to match the tool input schema.' } }, true);
+  let path = op.path;
+  const query = new URLSearchParams();
+  const headers: Record<string, string> = { accept: 'application/json' };
+  for (const p of op.params) {
+    const v = args[p.arg];
+    if (v === undefined || v === null) continue;
+    if (p.in === 'path') path = path.replace(`{${p.name}}`, encodeURIComponent(String(v)));
+    else if (p.in === 'query') (Array.isArray(v) ? v : [v]).forEach((x) => query.append(p.name, typeof x === 'object' ? JSON.stringify(x) : String(x)));
+    else if (p.in === 'header') headers[p.name] = String(v);
+    else headers.cookie = `${headers.cookie ? headers.cookie + '; ' : ''}${p.name}=${v}`;
+  }
+  let payload: string | undefined;
+  if (op.body && args.body !== undefined) {
+    if (op.body.contentType === 'application/json') { headers['content-type'] = 'application/json'; payload = JSON.stringify(args.body); }
+    else { headers['content-type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(Object.entries(args.body).map(([k, v]) => [k, String(v)])).toString(); }
+  }
+  try {
+    const missing = await applyAuth(op, headers, query, env);
+    if (missing) return text({ error: { kind: 'missing_credentials', message: `No credentials configured for ${op.security[0].join(' + ')}.`, hint: `Set these environment variables for the MCP server: ${missing.join(', ')}` } }, true);
+  } catch (e: any) { return text({ error: { kind: 'auth_failed', message: String(e.message) } }, true); }
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), Number(env.API_TIMEOUT_MS || 15000));
+  try {
+    const res = await fetch(baseUrl(env) + path + (query.toString() ? `?${query}` : ''), { method: op.method, headers, body: payload, signal: ctl.signal });
+    const raw = await res.text();
+    let data: unknown = raw;
+    try { data = raw ? JSON.parse(raw) : null; } catch { /* non-JSON body: return as text */ }
+    if (!res.ok) return mapHttpError(res.status, data, res.headers.get('retry-after'));
+    const pagination = paginationHint(op, args, data);
+    return text({ status: res.status, data, ...(pagination ? { pagination } : {}) });
+  } catch (e: any) {
+    return text({ error: { kind: e?.name === 'AbortError' ? 'timeout' : 'network', message: String(e?.cause?.message ?? e?.message ?? e), hint: 'Check API_BASE_URL and network access.' } }, true);
+  } finally { clearTimeout(timer); }
+}

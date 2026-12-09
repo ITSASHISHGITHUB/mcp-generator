@@ -1,0 +1,49 @@
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { API, GROUPS, MODE, OPERATIONS } from './manifest';
+import { execute, text } from './runtime';
+import type { Operation } from './types';
+
+const summary = (op: Operation) => {
+  const params = op.params.filter((p) => p.required).map((p) => p.arg).concat(op.body?.required ? ['body'] : []);
+  return `${op.toolName}(${params.join(', ')}${op.params.length + (op.body ? 1 : 0) > params.length ? ', ...' : ''})`;
+};
+
+export function listTools() {
+  if (MODE === 'operation') {
+    return OPERATIONS.map((op) => ({
+      name: op.toolName,
+      description: op.description,
+      inputSchema: op.inputSchema,
+      annotations: { title: op.summary || op.toolName, readOnlyHint: op.method === 'GET', destructiveHint: op.method === 'DELETE', idempotentHint: ['GET', 'PUT', 'DELETE'].includes(op.method) },
+    }));
+  }
+  return GROUPS.map((g) => ({
+    name: g.name,
+    description: `${g.description}\nOperations: ${g.operations.map((n) => summary(OPERATIONS.find((o) => o.toolName === n)!)).join('; ')}`,
+    inputSchema: { type: 'object', properties: { operation: { type: 'string', enum: g.operations }, arguments: { type: 'object', description: 'Arguments of the chosen operation' } }, required: ['operation'], additionalProperties: false },
+  }));
+}
+
+export async function callTool(name: string, args: Record<string, any> = {}) {
+  if (MODE === 'operation') {
+    const op = OPERATIONS.find((o) => o.toolName === name);
+    return op ? execute(op, args) : text({ error: { kind: 'unknown_tool', message: `unknown tool ${name}` } }, true);
+  }
+  const g = GROUPS.find((x) => x.name === name);
+  const op = g && OPERATIONS.find((o) => o.toolName === args.operation && g.operations.includes(o.toolName));
+  return op ? execute(op, args.arguments ?? {}) : text({ error: { kind: 'unknown_tool', message: `unknown group/operation ${name}/${args.operation}` } }, true);
+}
+
+export function createServer() {
+  const server = new Server({ name: API.serverName, version: API.version }, { capabilities: { tools: {} } });
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listTools() as any }));
+  server.setRequestHandler(CallToolRequestSchema, async (req) => (await callTool(req.params.name, req.params.arguments as any)) as any);
+  return server;
+}
+
+async function main() {
+  await createServer().connect(new StdioServerTransport());
+}
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

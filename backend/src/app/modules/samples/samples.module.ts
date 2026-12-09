@@ -1,0 +1,5 @@
+import { Global, Module } from '@nestjs/common';
+import { SamplesController } from './samples.controller';
+import { SamplesService } from './samples.service';
+@Global() @Module({ controllers: [SamplesController], providers: [SamplesService], exports: [SamplesService] })
+export class SamplesModule {}

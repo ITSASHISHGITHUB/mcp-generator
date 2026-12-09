@@ -1,0 +1,3625 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`code generation (all 3 samples) billing.oas31.yaml: snapshot of the generated manifest + README: env 1`] = `
+"API_BASE_URL=https://billing.example.test/api
+OAUTH2_ACCESS_TOKEN=
+OAUTH2_CLIENT_ID=
+OAUTH2_CLIENT_SECRET=
+BEARER_TOKEN=
+"
+`;
+
+exports[`code generation (all 3 samples) billing.oas31.yaml: snapshot of the generated manifest + README: manifest 1`] = `
+"// GENERATED from the OpenAPI spec "Invoice & Payments API" v3.0.1 (openapi3.1). Do not edit by hand.
+import type { AuthScheme, Group, Operation } from './types';
+
+export const API = {
+  "title": "Invoice & Payments API",
+  "version": "3.0.1",
+  "description": "Customers, invoices, payments and refunds with OAuth2 client-credentials (OpenAPI 3.1 sample written for this project).",
+  "baseUrl": "https://billing.example.test/api",
+  "serverName": "invoice-payments-api-mcp"
+};
+
+export const MODE: 'operation' | 'tag' = "operation";
+
+export const AUTH: AuthScheme[] = [
+  {
+    "name": "OAuth2",
+    "kind": "oauth2-cc",
+    "tokenUrl": "https://billing.example.test/api/oauth/token",
+    "scopes": [
+      "invoices:read",
+      "invoices:write"
+    ],
+    "env": {
+      "token": "OAUTH2_ACCESS_TOKEN",
+      "clientId": "OAUTH2_CLIENT_ID",
+      "clientSecret": "OAUTH2_CLIENT_SECRET",
+      "tokenUrlOverride": "OAUTH2_TOKEN_URL",
+      "scopes": "OAUTH2_SCOPES"
+    }
+  },
+  {
+    "name": "BearerAuth",
+    "kind": "http-bearer",
+    "env": {
+      "token": "BEARER_TOKEN"
+    }
+  }
+];
+
+export const GROUPS: Group[] = [];
+
+export const OPERATIONS: Operation[] = [
+  {
+    "toolName": "list_customers",
+    "operationId": "listCustomers",
+    "method": "GET",
+    "path": "/customers",
+    "summary": "List customers (cursor pagination)",
+    "description": "List customers (cursor pagination)\\nHTTP GET /customers.\\nAuth: OAuth2 (credentials come from the server environment).\\nPagination: Cursor pagination: pass the cursor returned by the previous page. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "customers"
+    ],
+    "params": [
+      {
+        "arg": "cursor",
+        "name": "cursor",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "limit",
+        "name": "limit",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "(query parameter)"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": {
+      "style": "cursor",
+      "params": [
+        "cursor",
+        "limit"
+      ],
+      "hint": "Cursor pagination: pass the cursor returned by the previous page."
+    },
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "line1": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 2
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "create_customer",
+    "operationId": "createCustomer",
+    "method": "POST",
+    "path": "/customers",
+    "summary": "Create a customer",
+    "description": "Create a customer\\nHTTP POST /customers.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "customers"
+    ],
+    "params": [
+      {
+        "arg": "Idempotency-Key",
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "Idempotency-Key": {
+          "type": "string",
+          "description": "(header parameter)"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "name",
+            "email"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "line1": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                }
+              }
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "email"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "line1": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "name": "name-1",
+        "email": "ada@example.test",
+        "address": {
+          "line1": "line1-1",
+          "city": "city-1",
+          "country": "co"
+        }
+      }
+    }
+  },
+  {
+    "toolName": "get_customer",
+    "operationId": "getCustomer",
+    "method": "GET",
+    "path": "/customers/{customerId}",
+    "summary": "Get a customer",
+    "description": "Get a customer\\nHTTP GET /customers/{customerId}.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "customers"
+    ],
+    "params": [
+      {
+        "arg": "customerId",
+        "name": "customerId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "customerId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "email"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "line1": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "successStatus": "200",
+    "example": {
+      "customerId": "customerId-1"
+    }
+  },
+  {
+    "toolName": "list_invoices",
+    "operationId": "listInvoices",
+    "method": "GET",
+    "path": "/invoices",
+    "summary": "List invoices",
+    "description": "List invoices\\nHTTP GET /invoices.\\nAuth: OAuth2 (credentials come from the server environment).\\nPagination: Cursor pagination: pass the cursor returned by the previous page. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "invoices"
+    ],
+    "params": [
+      {
+        "arg": "status",
+        "name": "status",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "customer_id",
+        "name": "customer_id",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "cursor",
+        "name": "cursor",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "limit",
+        "name": "limit",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "paid",
+            "void"
+          ],
+          "description": "(query parameter)"
+        },
+        "customer_id": {
+          "type": "string",
+          "description": "(query parameter)"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "(query parameter)"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 20,
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": {
+      "style": "cursor",
+      "params": [
+        "cursor",
+        "limit"
+      ],
+      "hint": "Cursor pagination: pass the cursor returned by the previous page."
+    },
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "customerId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "open",
+                  "paid",
+                  "void"
+                ]
+              },
+              "total": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "create_invoice",
+    "operationId": "createInvoice",
+    "method": "POST",
+    "path": "/invoices",
+    "summary": "Create a draft invoice",
+    "description": "Create a draft invoice\\nHTTP POST /invoices.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "invoices"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "customerId",
+            "currency",
+            "lineItems"
+          ],
+          "properties": {
+            "customerId": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string",
+              "enum": [
+                "USD",
+                "EUR",
+                "INR",
+                "GBP"
+              ]
+            },
+            "dueDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "lineItems": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "description",
+                  "amount"
+                ],
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1
+                  }
+                }
+              }
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "paid",
+            "void"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "customerId": "customerId-1",
+        "currency": "USD",
+        "lineItems": [
+          {
+            "description": "description-1",
+            "amount": 1.5,
+            "quantity": 1
+          },
+          {
+            "description": "description-1",
+            "amount": 1.5,
+            "quantity": 1
+          }
+        ],
+        "dueDate": "2025-01-15"
+      }
+    }
+  },
+  {
+    "toolName": "get_invoice",
+    "operationId": "getInvoice",
+    "method": "GET",
+    "path": "/invoices/{invoiceId}",
+    "summary": "Get an invoice",
+    "description": "Get an invoice\\nHTTP GET /invoices/{invoiceId}.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "invoices"
+    ],
+    "params": [
+      {
+        "arg": "invoiceId",
+        "name": "invoiceId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "invoiceId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "paid",
+            "void"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "invoiceId": "invoiceId-1"
+    }
+  },
+  {
+    "toolName": "finalize_invoice",
+    "operationId": "finalizeInvoice",
+    "method": "POST",
+    "path": "/invoices/{invoiceId}/finalize",
+    "summary": "Finalize a draft invoice",
+    "description": "Finalize a draft invoice\\nHTTP POST /invoices/{invoiceId}/finalize.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "invoices"
+    ],
+    "params": [
+      {
+        "arg": "invoiceId",
+        "name": "invoiceId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "invoiceId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "paid",
+            "void"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "invoiceId": "invoiceId-1"
+    }
+  },
+  {
+    "toolName": "void_invoice",
+    "operationId": "voidInvoice",
+    "method": "POST",
+    "path": "/invoices/{invoiceId}/void",
+    "summary": "Void an invoice",
+    "description": "Void an invoice\\nHTTP POST /invoices/{invoiceId}/void.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "invoices"
+    ],
+    "params": [
+      {
+        "arg": "invoiceId",
+        "name": "invoiceId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "invoiceId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "paid",
+            "void"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "invoiceId": "invoiceId-1"
+    }
+  },
+  {
+    "toolName": "create_payment",
+    "operationId": "createPayment",
+    "method": "POST",
+    "path": "/payments",
+    "summary": "Pay an invoice by card or bank transfer",
+    "description": "Pay an invoice by card or bank transfer\\nHTTP POST /payments.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "payments"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "invoiceId",
+            "method"
+          ],
+          "properties": {
+            "invoiceId": {
+              "type": "string"
+            },
+            "method": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "cardToken"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "card"
+                    },
+                    "cardToken": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "iban"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "bank_transfer"
+                    },
+                    "iban": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "invoiceId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "refunded"
+          ]
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "invoiceId": "invoiceId-1",
+        "method": {
+          "type": "card",
+          "cardToken": "cardToken-1"
+        }
+      }
+    }
+  },
+  {
+    "toolName": "get_payment",
+    "operationId": "getPayment",
+    "method": "GET",
+    "path": "/payments/{paymentId}",
+    "summary": "Get a payment",
+    "description": "Get a payment\\nHTTP GET /payments/{paymentId}.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "payments"
+    ],
+    "params": [
+      {
+        "arg": "paymentId",
+        "name": "paymentId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "paymentId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "paymentId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "invoiceId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "refunded"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "paymentId": "paymentId-1"
+    }
+  },
+  {
+    "toolName": "refund_payment",
+    "operationId": "refundPayment",
+    "method": "POST",
+    "path": "/payments/{paymentId}/refunds",
+    "summary": "Refund a payment (fully or partially)",
+    "description": "Refund a payment (fully or partially)\\nHTTP POST /payments/{paymentId}/refunds.\\nAuth: OAuth2 (credentials come from the server environment).",
+    "tags": [
+      "payments"
+    ],
+    "params": [
+      {
+        "arg": "paymentId",
+        "name": "paymentId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "paymentId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "paymentId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:write"
+      ]
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "paymentId": "paymentId-1"
+    }
+  },
+  {
+    "toolName": "get_balance",
+    "operationId": "getBalance",
+    "method": "GET",
+    "path": "/balance",
+    "summary": "Account balance (bearer token auth)",
+    "description": "Account balance (bearer token auth)\\nHTTP GET /balance.\\nAuth: BearerAuth (credentials come from the server environment).",
+    "tags": [
+      "reporting"
+    ],
+    "params": [],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "BearerAuth"
+      ]
+    ],
+    "scopes": {
+      "BearerAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "number"
+        },
+        "pending": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "list_webhook_events",
+    "operationId": "listWebhookEvents",
+    "method": "GET",
+    "path": "/webhooks/events",
+    "summary": "Recent webhook events (cursor pagination)",
+    "description": "Recent webhook events (cursor pagination)\\nHTTP GET /webhooks/events.\\nAuth: OAuth2 (credentials come from the server environment).\\nPagination: Cursor pagination: pass the cursor returned by the previous page. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "reporting"
+    ],
+    "params": [
+      {
+        "arg": "cursor",
+        "name": "cursor",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "type",
+        "name": "type",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "(query parameter)"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "invoice.paid",
+            "invoice.voided",
+            "payment.refunded"
+          ],
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "OAuth2"
+      ]
+    ],
+    "scopes": {
+      "OAuth2": [
+        "invoices:read"
+      ]
+    },
+    "pagination": {
+      "style": "cursor",
+      "params": [
+        "cursor"
+      ],
+      "hint": "Cursor pagination: pass the cursor returned by the previous page."
+    },
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  }
+];
+"
+`;
+
+exports[`code generation (all 3 samples) billing.oas31.yaml: snapshot of the generated manifest + README: readme 1`] = `
+"# Invoice & Payments API - MCP server
+
+Generated from an openapi3.1 spec (v3.0.1) by **MCP Generator**. 13 tools from 13 operations (one tool per operation).
+
+## Run
+\`\`\`bash
+npm install && npm run build
+API_BASE_URL=https://your-api npm start      # stdio MCP server
+\`\`\`
+
+## Claude Desktop / any MCP client config
+\`\`\`json
+{
+  "mcpServers": {
+    "invoice-payments-api-mcp": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/invoice-payments-api-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "API_BASE_URL": "https://billing.example.test/api",
+        "OAUTH2_CLIENT_ID": "...",
+        "OAUTH2_CLIENT_SECRET": "...",
+        "BEARER_TOKEN": "..."
+      }
+    }
+  }
+}
+\`\`\`
+
+## Authentication (environment variables)
+
+| Variable | Purpose |
+|---|---|
+| \`OAUTH2_ACCESS_TOKEN\` | OAuth2 (oauth2-cc) token |
+| \`OAUTH2_CLIENT_ID\` | OAuth2 (oauth2-cc) clientId |
+| \`OAUTH2_CLIENT_SECRET\` | OAuth2 (oauth2-cc) clientSecret |
+| \`OAUTH2_TOKEN_URL\` | OAuth2 (oauth2-cc) tokenUrlOverride |
+| \`OAUTH2_SCOPES\` | OAuth2 (oauth2-cc) scopes |
+| \`BEARER_TOKEN\` | BearerAuth (http-bearer) token |
+
+Other variables: \`API_BASE_URL\` (default \`https://billing.example.test/api\`), \`API_TIMEOUT_MS\` (default 15000).
+
+## Behaviour
+- Inputs are validated against the JSON Schema derived from the spec (ajv) before any request is made.
+- HTTP errors are mapped to structured MCP errors (\`bad_request\`, \`unauthenticated\`, \`forbidden\`, \`not_found\`, \`rate_limited\`, \`upstream_error\`, ...) with a hint.
+- Paginated operations append a \`pagination\` hint to the result with the arguments for the next page.
+
+## Mock API + tests
+\`npm run mock\` starts a spec-driven mock of the API (\`MOCK_PORT\`, prints \`MOCK_LISTENING <port>\`). \`npm test\` builds, then runs an MCP-client round trip over every tool against the mock.
+
+## Tools
+
+- \`list_customers\` - GET /customers - List customers (cursor pagination)
+- \`create_customer\` - POST /customers - Create a customer
+- \`get_customer\` - GET /customers/{customerId} - Get a customer
+- \`list_invoices\` - GET /invoices - List invoices
+- \`create_invoice\` - POST /invoices - Create a draft invoice
+- \`get_invoice\` - GET /invoices/{invoiceId} - Get an invoice
+- \`finalize_invoice\` - POST /invoices/{invoiceId}/finalize - Finalize a draft invoice
+- \`void_invoice\` - POST /invoices/{invoiceId}/void - Void an invoice
+- \`create_payment\` - POST /payments - Pay an invoice by card or bank transfer
+- \`get_payment\` - GET /payments/{paymentId} - Get a payment
+- \`refund_payment\` - POST /payments/{paymentId}/refunds - Refund a payment (fully or partially)
+- \`get_balance\` - GET /balance - Account balance (bearer token auth)
+- \`list_webhook_events\` - GET /webhooks/events - Recent webhook events (cursor pagination)
+"
+`;
+
+exports[`code generation (all 3 samples) pet-adoption.oas3.yaml: snapshot of the generated manifest + README: env 1`] = `
+"API_BASE_URL=https://api.pets.example.test/v1
+API_KEY=
+"
+`;
+
+exports[`code generation (all 3 samples) pet-adoption.oas3.yaml: snapshot of the generated manifest + README: manifest 1`] = `
+"// GENERATED from the OpenAPI spec "Pet Adoption API" v1.4.0 (openapi3.0). Do not edit by hand.
+import type { AuthScheme, Group, Operation } from './types';
+
+export const API = {
+  "title": "Pet Adoption API",
+  "version": "1.4.0",
+  "description": "Browse adoptable pets, register adoptions and list shelters (sample spec written for this project).",
+  "baseUrl": "https://api.pets.example.test/v1",
+  "serverName": "pet-adoption-api-mcp"
+};
+
+export const MODE: 'operation' | 'tag' = "operation";
+
+export const AUTH: AuthScheme[] = [
+  {
+    "name": "ApiKeyAuth",
+    "kind": "apiKey",
+    "in": "header",
+    "keyName": "X-API-Key",
+    "env": {
+      "value": "API_KEY"
+    }
+  }
+];
+
+export const GROUPS: Group[] = [];
+
+export const OPERATIONS: Operation[] = [
+  {
+    "toolName": "list_pets",
+    "operationId": "listPets",
+    "method": "GET",
+    "path": "/pets",
+    "summary": "List pets (offset pagination)",
+    "description": "List pets (offset pagination)\\nHTTP GET /pets.\\nAuth: ApiKeyAuth (credentials come from the server environment).\\nPagination: Offset pagination: increase offset by the number of items returned. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "pets"
+    ],
+    "params": [
+      {
+        "arg": "species",
+        "name": "species",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "limit",
+        "name": "limit",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "offset",
+        "name": "offset",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "species": {
+          "type": "string",
+          "enum": [
+            "dog",
+            "cat",
+            "rabbit",
+            "bird"
+          ],
+          "description": "(query parameter)"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "(query parameter)"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": {
+      "style": "offset",
+      "params": [
+        "limit",
+        "offset"
+      ],
+      "hint": "Offset pagination: increase offset by the number of items returned."
+    },
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "species"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "species": {
+                    "type": "string",
+                    "enum": [
+                      "dog",
+                      "cat",
+                      "rabbit",
+                      "bird"
+                    ]
+                  },
+                  "ageYears": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "vaccinated": {
+                    "type": "boolean"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "create_pet",
+    "operationId": "createPet",
+    "method": "POST",
+    "path": "/pets",
+    "summary": "Register a new pet",
+    "description": "Register a new pet\\nHTTP POST /pets.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "pets"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "name",
+            "species"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "species": {
+              "type": "string",
+              "enum": [
+                "dog",
+                "cat",
+                "rabbit",
+                "bird"
+              ]
+            },
+            "ageYears": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vaccinated": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "species"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "species": {
+              "type": "string",
+              "enum": [
+                "dog",
+                "cat",
+                "rabbit",
+                "bird"
+              ]
+            },
+            "ageYears": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vaccinated": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "name": "name-1",
+        "species": "dog",
+        "ageYears": 1.5,
+        "vaccinated": true,
+        "tags": [
+          "tags-1",
+          "tags-1"
+        ]
+      }
+    }
+  },
+  {
+    "toolName": "get_pet",
+    "operationId": "getPet",
+    "method": "GET",
+    "path": "/pets/{petId}",
+    "summary": "Get a pet by id",
+    "description": "Get a pet by id\\nHTTP GET /pets/{petId}.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "pets"
+    ],
+    "params": [
+      {
+        "arg": "petId",
+        "name": "petId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "petId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "petId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "species"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "species": {
+              "type": "string",
+              "enum": [
+                "dog",
+                "cat",
+                "rabbit",
+                "bird"
+              ]
+            },
+            "ageYears": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vaccinated": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "successStatus": "200",
+    "example": {
+      "petId": "petId-1"
+    }
+  },
+  {
+    "toolName": "update_pet",
+    "operationId": "updatePet",
+    "method": "PUT",
+    "path": "/pets/{petId}",
+    "summary": "Replace a pet",
+    "description": "Replace a pet\\nHTTP PUT /pets/{petId}.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "pets"
+    ],
+    "params": [
+      {
+        "arg": "petId",
+        "name": "petId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "petId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "name",
+            "species"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "species": {
+              "type": "string",
+              "enum": [
+                "dog",
+                "cat",
+                "rabbit",
+                "bird"
+              ]
+            },
+            "ageYears": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vaccinated": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "petId",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "species"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "species": {
+              "type": "string",
+              "enum": [
+                "dog",
+                "cat",
+                "rabbit",
+                "bird"
+              ]
+            },
+            "ageYears": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vaccinated": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "successStatus": "200",
+    "example": {
+      "petId": "petId-1",
+      "body": {
+        "name": "name-1",
+        "species": "dog",
+        "ageYears": 1.5,
+        "vaccinated": true,
+        "tags": [
+          "tags-1",
+          "tags-1"
+        ]
+      }
+    }
+  },
+  {
+    "toolName": "delete_pet",
+    "operationId": "deletePet",
+    "method": "DELETE",
+    "path": "/pets/{petId}",
+    "summary": "Remove a pet",
+    "description": "Remove a pet\\nHTTP DELETE /pets/{petId}.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "pets"
+    ],
+    "params": [
+      {
+        "arg": "petId",
+        "name": "petId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "petId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "petId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": null,
+    "successStatus": "204",
+    "example": {
+      "petId": "petId-1"
+    }
+  },
+  {
+    "toolName": "list_pet_photos",
+    "operationId": "listPetPhotos",
+    "method": "GET",
+    "path": "/pets/{petId}/photos",
+    "summary": "List photos of a pet",
+    "description": "List photos of a pet\\nHTTP GET /pets/{petId}/photos.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "pets"
+    ],
+    "params": [
+      {
+        "arg": "petId",
+        "name": "petId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "petId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "petId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "petId": "petId-1"
+    }
+  },
+  {
+    "toolName": "create_adoption",
+    "operationId": "createAdoption",
+    "method": "POST",
+    "path": "/adoptions",
+    "summary": "Adopt a pet",
+    "description": "Adopt a pet\\nHTTP POST /adoptions.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "adoptions"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "petId",
+            "adopterName",
+            "email"
+          ],
+          "properties": {
+            "petId": {
+              "type": "string"
+            },
+            "adopterName": {
+              "type": "string",
+              "minLength": 2
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "petId": {
+          "type": "string"
+        },
+        "adopterName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "petId": "petId-1",
+        "adopterName": "adopterName-1",
+        "email": "ada@example.test",
+        "notes": "notes-1"
+      }
+    }
+  },
+  {
+    "toolName": "get_adoption",
+    "operationId": "getAdoption",
+    "method": "GET",
+    "path": "/adoptions/{adoptionId}",
+    "summary": "Get an adoption record",
+    "description": "Get an adoption record\\nHTTP GET /adoptions/{adoptionId}.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "adoptions"
+    ],
+    "params": [
+      {
+        "arg": "adoptionId",
+        "name": "adoptionId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "adoptionId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "adoptionId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "petId": {
+          "type": "string"
+        },
+        "adopterName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "adoptionId": "adoptionId-1"
+    }
+  },
+  {
+    "toolName": "list_shelters",
+    "operationId": "listShelters",
+    "method": "GET",
+    "path": "/shelters",
+    "summary": "List shelters",
+    "description": "List shelters\\nHTTP GET /shelters.\\nAuth: ApiKeyAuth (credentials come from the server environment).",
+    "tags": [
+      "shelters"
+    ],
+    "params": [
+      {
+        "arg": "city",
+        "name": "city",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "ApiKeyAuth"
+      ]
+    ],
+    "scopes": {
+      "ApiKeyAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "health_check",
+    "operationId": "healthCheck",
+    "method": "GET",
+    "path": "/health",
+    "summary": "Liveness probe (no auth)",
+    "description": "Liveness probe (no auth)\\nHTTP GET /health.\\nAuth: none.",
+    "tags": [
+      "shelters"
+    ],
+    "params": [],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [],
+    "scopes": {},
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok"
+          ]
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  }
+];
+"
+`;
+
+exports[`code generation (all 3 samples) pet-adoption.oas3.yaml: snapshot of the generated manifest + README: readme 1`] = `
+"# Pet Adoption API - MCP server
+
+Generated from an openapi3.0 spec (v1.4.0) by **MCP Generator**. 10 tools from 10 operations (one tool per operation).
+
+## Run
+\`\`\`bash
+npm install && npm run build
+API_BASE_URL=https://your-api npm start      # stdio MCP server
+\`\`\`
+
+## Claude Desktop / any MCP client config
+\`\`\`json
+{
+  "mcpServers": {
+    "pet-adoption-api-mcp": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/pet-adoption-api-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "API_BASE_URL": "https://api.pets.example.test/v1",
+        "API_KEY": "..."
+      }
+    }
+  }
+}
+\`\`\`
+
+## Authentication (environment variables)
+
+| Variable | Purpose |
+|---|---|
+| \`API_KEY\` | ApiKeyAuth (apiKey) value |
+
+Other variables: \`API_BASE_URL\` (default \`https://api.pets.example.test/v1\`), \`API_TIMEOUT_MS\` (default 15000).
+
+## Behaviour
+- Inputs are validated against the JSON Schema derived from the spec (ajv) before any request is made.
+- HTTP errors are mapped to structured MCP errors (\`bad_request\`, \`unauthenticated\`, \`forbidden\`, \`not_found\`, \`rate_limited\`, \`upstream_error\`, ...) with a hint.
+- Paginated operations append a \`pagination\` hint to the result with the arguments for the next page.
+
+## Mock API + tests
+\`npm run mock\` starts a spec-driven mock of the API (\`MOCK_PORT\`, prints \`MOCK_LISTENING <port>\`). \`npm test\` builds, then runs an MCP-client round trip over every tool against the mock.
+
+## Tools
+
+- \`list_pets\` - GET /pets - List pets (offset pagination)
+- \`create_pet\` - POST /pets - Register a new pet
+- \`get_pet\` - GET /pets/{petId} - Get a pet by id
+- \`update_pet\` - PUT /pets/{petId} - Replace a pet
+- \`delete_pet\` - DELETE /pets/{petId} - Remove a pet
+- \`list_pet_photos\` - GET /pets/{petId}/photos - List photos of a pet
+- \`create_adoption\` - POST /adoptions - Adopt a pet
+- \`get_adoption\` - GET /adoptions/{adoptionId} - Get an adoption record
+- \`list_shelters\` - GET /shelters - List shelters
+- \`health_check\` - GET /health - Liveness probe (no auth)
+"
+`;
+
+exports[`code generation (all 3 samples) snapshot of the static runtime + server templates (guards accidental changes): index 1`] = `
+"import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { API, GROUPS, MODE, OPERATIONS } from './manifest';
+import { execute, text } from './runtime';
+import type { Operation } from './types';
+
+const summary = (op: Operation) => {
+  const params = op.params.filter((p) => p.required).map((p) => p.arg).concat(op.body?.required ? ['body'] : []);
+  return \`\${op.toolName}(\${params.join(', ')}\${op.params.length + (op.body ? 1 : 0) > params.length ? ', ...' : ''})\`;
+};
+
+export function listTools() {
+  if (MODE === 'operation') {
+    return OPERATIONS.map((op) => ({
+      name: op.toolName,
+      description: op.description,
+      inputSchema: op.inputSchema,
+      annotations: { title: op.summary || op.toolName, readOnlyHint: op.method === 'GET', destructiveHint: op.method === 'DELETE', idempotentHint: ['GET', 'PUT', 'DELETE'].includes(op.method) },
+    }));
+  }
+  return GROUPS.map((g) => ({
+    name: g.name,
+    description: \`\${g.description}\\nOperations: \${g.operations.map((n) => summary(OPERATIONS.find((o) => o.toolName === n)!)).join('; ')}\`,
+    inputSchema: { type: 'object', properties: { operation: { type: 'string', enum: g.operations }, arguments: { type: 'object', description: 'Arguments of the chosen operation' } }, required: ['operation'], additionalProperties: false },
+  }));
+}
+
+export async function callTool(name: string, args: Record<string, any> = {}) {
+  if (MODE === 'operation') {
+    const op = OPERATIONS.find((o) => o.toolName === name);
+    return op ? execute(op, args) : text({ error: { kind: 'unknown_tool', message: \`unknown tool \${name}\` } }, true);
+  }
+  const g = GROUPS.find((x) => x.name === name);
+  const op = g && OPERATIONS.find((o) => o.toolName === args.operation && g.operations.includes(o.toolName));
+  return op ? execute(op, args.arguments ?? {}) : text({ error: { kind: 'unknown_tool', message: \`unknown group/operation \${name}/\${args.operation}\` } }, true);
+}
+
+export function createServer() {
+  const server = new Server({ name: API.serverName, version: API.version }, { capabilities: { tools: {} } });
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listTools() as any }));
+  server.setRequestHandler(CallToolRequestSchema, async (req) => (await callTool(req.params.name, req.params.arguments as any)) as any);
+  return server;
+}
+
+async function main() {
+  await createServer().connect(new StdioServerTransport());
+}
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
+"
+`;
+
+exports[`code generation (all 3 samples) snapshot of the static runtime + server templates (guards accidental changes): runtime 1`] = `
+"import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
+import { API, AUTH } from './manifest';
+import type { AuthScheme, Operation } from './types';
+
+export interface ToolResult { content: { type: 'text'; text: string }[]; isError?: boolean }
+
+const ajv = new (Ajv as any)({ allErrors: true, strict: false });
+(addFormats as any)(ajv);
+const validators = new Map<string, any>();
+
+export const text = (o: unknown, isError = false): ToolResult => ({ content: [{ type: 'text', text: JSON.stringify(o, null, 2) }], ...(isError ? { isError: true } : {}) });
+
+export function validate(op: Operation, args: unknown): string | null {
+  let v = validators.get(op.toolName);
+  if (!v) validators.set(op.toolName, (v = ajv.compile(op.inputSchema)));
+  if (v(args)) return null;
+  return (v.errors || []).map((e: any) => \`\${e.instancePath || '(arguments)'} \${e.message}\`).join('; ');
+}
+
+export const baseUrl = (env: NodeJS.ProcessEnv = process.env) => (env.API_BASE_URL || API.baseUrl).replace(/\\/$/, '');
+
+const tokenCache = new Map<string, { token: string; exp: number }>();
+
+function configured(s: AuthScheme, env: NodeJS.ProcessEnv): boolean {
+  switch (s.kind) {
+    case 'apiKey': return !!env[s.env.value!];
+    case 'http-bearer': return !!env[s.env.token!];
+    case 'http-basic': return !!env[s.env.username!] && !!env[s.env.password!];
+    case 'oauth2-cc': return !!(env[s.env.token!] || (env[s.env.clientId!] && env[s.env.clientSecret!]));
+    default: return false;
+  }
+}
+
+function tokenEndpoint(s: AuthScheme, env: NodeJS.ProcessEnv): string {
+  const override = env[s.env.tokenUrlOverride!];
+  if (override) return override;
+  const spec = s.tokenUrl || '';
+  if (!env.API_BASE_URL) return /^https?:/.test(spec) ? spec : baseUrl(env) + (spec.startsWith('/') ? '' : '/') + spec;
+  // API_BASE_URL points at a different host (e.g. the local mock): keep the token path relative to the API base path
+  const specBase = new URL(API.baseUrl).pathname.replace(/\\/$/, '');
+  const p = /^https?:/.test(spec) ? new URL(spec).pathname : spec;
+  return baseUrl(env) + (p.startsWith(specBase) ? p.slice(specBase.length) : p);
+}
+
+async function oauthToken(s: AuthScheme, scopes: string[], env: NodeJS.ProcessEnv): Promise<string> {
+  const preset = env[s.env.token!];
+  if (preset) return preset;
+  const key = \`\${s.name}:\${scopes.join(' ')}\`;
+  const hit = tokenCache.get(key);
+  if (hit && hit.exp > Date.now() + 5000) return hit.token;
+  const url = tokenEndpoint(s, env);
+  const body = new URLSearchParams({ grant_type: 'client_credentials' });
+  const sc = env[s.env.scopes!] || scopes.join(' ');
+  if (sc) body.set('scope', sc);
+  const basic = Buffer.from(\`\${env[s.env.clientId!]}:\${env[s.env.clientSecret!]}\`).toString('base64');
+  const res = await fetch(url, { method: 'POST', headers: { authorization: \`Basic \${basic}\`, 'content-type': 'application/x-www-form-urlencoded' }, body });
+  if (!res.ok) throw new Error(\`OAuth2 token request failed with HTTP \${res.status}\`);
+  const j: any = await res.json();
+  tokenCache.set(key, { token: j.access_token, exp: Date.now() + (j.expires_in ?? 300) * 1000 });
+  return j.access_token;
+}
+
+/** Picks the first security alternative whose credentials are all present in the environment. */
+async function applyAuth(op: Operation, headers: Record<string, string>, query: URLSearchParams, env: NodeJS.ProcessEnv): Promise<string[] | null> {
+  if (!op.security.length) return null; // public endpoint
+  const schemes = (n: string) => AUTH.find((a) => a.name === n)!;
+  const alt = op.security.find((names) => names.every((n) => schemes(n) && configured(schemes(n), env)));
+  if (!alt) {
+    const first = op.security[0].map((n) => schemes(n));
+    return first.flatMap((s) => Object.values(s?.env ?? {}).filter((v): v is string => !!v && !/URL|SCOPES/.test(v)));
+  }
+  for (const n of alt) {
+    const s = schemes(n);
+    if (s.kind === 'apiKey') {
+      const v = env[s.env.value!]!;
+      if (s.in === 'header') headers[s.keyName!] = v; else if (s.in === 'query') query.set(s.keyName!, v); else headers.cookie = \`\${s.keyName}=\${v}\`;
+    } else if (s.kind === 'http-bearer') headers.authorization = \`Bearer \${env[s.env.token!]}\`;
+    else if (s.kind === 'http-basic') headers.authorization = \`Basic \${Buffer.from(\`\${env[s.env.username!]}:\${env[s.env.password!]}\`).toString('base64')}\`;
+    else if (s.kind === 'oauth2-cc') headers.authorization = \`Bearer \${await oauthToken(s, op.scopes[n] ?? [], env)}\`;
+  }
+  return null;
+}
+
+const HINTS: Record<number, [string, string]> = {
+  400: ['bad_request', 'The API rejected the request. Check argument values against the tool schema.'],
+  401: ['unauthenticated', 'Credentials missing or invalid. Check the environment variables for this API.'],
+  403: ['forbidden', 'Credentials are valid but lack permission (scope/role).'],
+  404: ['not_found', 'The resource does not exist. Verify the identifier (list the collection first).'],
+  409: ['conflict', 'The request conflicts with current state.'],
+  422: ['bad_request', 'The API could not process the payload. Check required fields and formats.'],
+  429: ['rate_limited', 'Rate limited by the API. Wait and retry.'],
+};
+export function mapHttpError(status: number, data: unknown, retryAfter?: string | null): ToolResult {
+  const [kind, hint] = HINTS[status] ?? (status >= 500 ? ['upstream_error', 'The API failed. Retrying later may help.'] : ['http_error', 'Unexpected response status.']);
+  const d: any = data;
+  const message = (d && typeof d === 'object' && (d.message || d.error?.message || (typeof d.error === 'string' ? d.error : ''))) || \`HTTP \${status}\`;
+  return text({ error: { status, kind, message, hint, ...(retryAfter ? { retryAfterSeconds: Number(retryAfter) || retryAfter } : {}), details: data } }, true);
+}
+
+const CURSOR_KEYS = ['next_cursor', 'nextCursor', 'next_page_token', 'nextPageToken', 'next', 'cursor'];
+/** Tells the model how to fetch the next page (derived from the spec's pagination parameters + the response). */
+export function paginationHint(op: Operation, args: Record<string, any>, data: any) {
+  const p = op.pagination;
+  if (!p) return undefined;
+  const list = Array.isArray(data) ? data : Object.values(data ?? {}).find(Array.isArray) as unknown[] | undefined;
+  const n = list?.length ?? 0;
+  if (p.style === 'cursor') {
+    const key = CURSOR_KEYS.find((k) => data && typeof data === 'object' && data[k] != null);
+    const cp = p.params.find((x) => /cursor|token|after/i.test(x)) ?? 'cursor';
+    return key ? { hasMore: true, nextArgs: { [cp]: data[key] }, note: \`pass \${cp} to get the next page\` } : { hasMore: false };
+  }
+  if (p.style === 'offset') {
+    const limit = Number(args.limit ?? args.size ?? n) || n; const off = Number(args.offset ?? 0);
+    const total = typeof data?.total === 'number' ? data.total : undefined;
+    const more = total !== undefined ? off + n < total : n > 0 && n >= limit;
+    return more ? { hasMore: true, nextArgs: { offset: off + n }, note: 'increase offset by the number of items returned' } : { hasMore: false };
+  }
+  const page = Number(args.page ?? 1); const per = Number(args.per_page ?? args.page_size ?? args.size ?? 0);
+  const tp = typeof data?.total_pages === 'number' ? data.total_pages : undefined;
+  const more = tp !== undefined ? page < tp : per > 0 && n >= per;
+  return more ? { hasMore: true, nextArgs: { page: page + 1 }, note: 'request the next page number' } : { hasMore: false };
+}
+
+/** Executes one operation: validate -> build request -> inject auth from env -> call -> map errors / pagination. */
+export async function execute(op: Operation, args: Record<string, any>, env: NodeJS.ProcessEnv = process.env): Promise<ToolResult> {
+  const bad = validate(op, args);
+  if (bad) return text({ error: { kind: 'invalid_arguments', message: bad, hint: 'Fix the arguments to match the tool input schema.' } }, true);
+  let path = op.path;
+  const query = new URLSearchParams();
+  const headers: Record<string, string> = { accept: 'application/json' };
+  for (const p of op.params) {
+    const v = args[p.arg];
+    if (v === undefined || v === null) continue;
+    if (p.in === 'path') path = path.replace(\`{\${p.name}}\`, encodeURIComponent(String(v)));
+    else if (p.in === 'query') (Array.isArray(v) ? v : [v]).forEach((x) => query.append(p.name, typeof x === 'object' ? JSON.stringify(x) : String(x)));
+    else if (p.in === 'header') headers[p.name] = String(v);
+    else headers.cookie = \`\${headers.cookie ? headers.cookie + '; ' : ''}\${p.name}=\${v}\`;
+  }
+  let payload: string | undefined;
+  if (op.body && args.body !== undefined) {
+    if (op.body.contentType === 'application/json') { headers['content-type'] = 'application/json'; payload = JSON.stringify(args.body); }
+    else { headers['content-type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(Object.entries(args.body).map(([k, v]) => [k, String(v)])).toString(); }
+  }
+  try {
+    const missing = await applyAuth(op, headers, query, env);
+    if (missing) return text({ error: { kind: 'missing_credentials', message: \`No credentials configured for \${op.security[0].join(' + ')}.\`, hint: \`Set these environment variables for the MCP server: \${missing.join(', ')}\` } }, true);
+  } catch (e: any) { return text({ error: { kind: 'auth_failed', message: String(e.message) } }, true); }
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), Number(env.API_TIMEOUT_MS || 15000));
+  try {
+    const res = await fetch(baseUrl(env) + path + (query.toString() ? \`?\${query}\` : ''), { method: op.method, headers, body: payload, signal: ctl.signal });
+    const raw = await res.text();
+    let data: unknown = raw;
+    try { data = raw ? JSON.parse(raw) : null; } catch { /* non-JSON body: return as text */ }
+    if (!res.ok) return mapHttpError(res.status, data, res.headers.get('retry-after'));
+    const pagination = paginationHint(op, args, data);
+    return text({ status: res.status, data, ...(pagination ? { pagination } : {}) });
+  } catch (e: any) {
+    return text({ error: { kind: e?.name === 'AbortError' ? 'timeout' : 'network', message: String(e?.cause?.message ?? e?.message ?? e), hint: 'Check API_BASE_URL and network access.' } }, true);
+  } finally { clearTimeout(timer); }
+}
+"
+`;
+
+exports[`code generation (all 3 samples) task-tracker.swagger2.json: snapshot of the generated manifest + README: env 1`] = `
+"API_BASE_URL=https://api.tasks.example.test/api/v2
+BASIC_USERNAME=
+BASIC_PASSWORD=
+API_KEY_QUERY_API_KEY=
+"
+`;
+
+exports[`code generation (all 3 samples) task-tracker.swagger2.json: snapshot of the generated manifest + README: manifest 1`] = `
+"// GENERATED from the OpenAPI spec "Task Tracker API" v2.3.0 (swagger2). Do not edit by hand.
+import type { AuthScheme, Group, Operation } from './types';
+
+export const API = {
+  "title": "Task Tracker API",
+  "version": "2.3.0",
+  "description": "Projects, tasks and comments (Swagger 2.0 sample written for this project).",
+  "baseUrl": "https://api.tasks.example.test/api/v2",
+  "serverName": "task-tracker-api-mcp"
+};
+
+export const MODE: 'operation' | 'tag' = "operation";
+
+export const AUTH: AuthScheme[] = [
+  {
+    "name": "basicAuth",
+    "kind": "http-basic",
+    "env": {
+      "username": "BASIC_USERNAME",
+      "password": "BASIC_PASSWORD"
+    }
+  },
+  {
+    "name": "apiKeyQuery",
+    "kind": "apiKey",
+    "in": "query",
+    "keyName": "api_key",
+    "env": {
+      "value": "API_KEY_QUERY_API_KEY"
+    }
+  }
+];
+
+export const GROUPS: Group[] = [];
+
+export const OPERATIONS: Operation[] = [
+  {
+    "toolName": "list_projects",
+    "operationId": "listProjects",
+    "method": "GET",
+    "path": "/projects",
+    "summary": "List projects (page pagination)",
+    "description": "List projects (page pagination)\\nHTTP GET /projects.\\nAuth: basicAuth (credentials come from the server environment).\\nPagination: Page pagination: increase page until no more results. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "projects"
+    ],
+    "params": [
+      {
+        "arg": "page",
+        "name": "page",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "per_page",
+        "name": "per_page",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "description": "(query parameter)"
+        },
+        "per_page": {
+          "type": "integer",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": {
+      "style": "page",
+      "params": [
+        "page",
+        "per_page"
+      ],
+      "hint": "Page pagination: increase page until no more results."
+    },
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "per_page": {
+          "type": "integer"
+        },
+        "total_pages": {
+          "type": "integer"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "create_project",
+    "operationId": "createProject",
+    "method": "POST",
+    "path": "/projects",
+    "summary": "Create a project",
+    "description": "Create a project\\nHTTP POST /projects.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "projects"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "body": {
+        "name": "name-1",
+        "description": "description-1"
+      }
+    }
+  },
+  {
+    "toolName": "get_project",
+    "operationId": "getProject",
+    "method": "GET",
+    "path": "/projects/{projectId}",
+    "summary": "Get a project",
+    "description": "Get a project\\nHTTP GET /projects/{projectId}.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "projects"
+    ],
+    "params": [
+      {
+        "arg": "projectId",
+        "name": "projectId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "projectId": "projectId-1"
+    }
+  },
+  {
+    "toolName": "list_project_tasks",
+    "operationId": "listProjectTasks",
+    "method": "GET",
+    "path": "/projects/{projectId}/tasks",
+    "summary": "List tasks in a project",
+    "description": "List tasks in a project\\nHTTP GET /projects/{projectId}/tasks.\\nAuth: basicAuth (credentials come from the server environment).\\nPagination: Page pagination: increase page until no more results. Response includes a \\"pagination\\" hint with the next arguments.",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "projectId",
+        "name": "projectId",
+        "in": "path",
+        "required": true
+      },
+      {
+        "arg": "status",
+        "name": "status",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "page",
+        "name": "page",
+        "in": "query",
+        "required": false
+      },
+      {
+        "arg": "per_page",
+        "name": "per_page",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "doing",
+            "done"
+          ],
+          "description": "(query parameter)"
+        },
+        "page": {
+          "type": "integer",
+          "default": 1,
+          "description": "(query parameter)"
+        },
+        "per_page": {
+          "type": "integer",
+          "default": 25,
+          "description": "(query parameter)"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": {
+      "style": "page",
+      "params": [
+        "page",
+        "per_page"
+      ],
+      "hint": "Page pagination: increase page until no more results."
+    },
+    "responseSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "done"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "projectId": "projectId-1"
+    }
+  },
+  {
+    "toolName": "create_task",
+    "operationId": "createTask",
+    "method": "POST",
+    "path": "/projects/{projectId}/tasks",
+    "summary": "Create a task",
+    "description": "Create a task\\nHTTP POST /projects/{projectId}/tasks.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "projectId",
+        "name": "projectId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "todo",
+                "doing",
+                "done"
+              ]
+            },
+            "dueDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "projectId",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "projectId": "projectId-1",
+      "body": {
+        "title": "title-1",
+        "status": "todo",
+        "dueDate": "2025-01-15",
+        "labels": [
+          "labels-1",
+          "labels-1"
+        ]
+      }
+    }
+  },
+  {
+    "toolName": "get_task",
+    "operationId": "getTask",
+    "method": "GET",
+    "path": "/tasks/{taskId}",
+    "summary": "Get a task",
+    "description": "Get a task\\nHTTP GET /tasks/{taskId}.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "taskId",
+        "name": "taskId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "taskId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "taskId": "taskId-1"
+    }
+  },
+  {
+    "toolName": "delete_task",
+    "operationId": "deleteTask",
+    "method": "DELETE",
+    "path": "/tasks/{taskId}",
+    "summary": "Delete a task",
+    "description": "Delete a task\\nHTTP DELETE /tasks/{taskId}.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "taskId",
+        "name": "taskId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "(path parameter)"
+        }
+      },
+      "required": [
+        "taskId"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": null,
+    "successStatus": "204",
+    "example": {
+      "taskId": "taskId-1"
+    }
+  },
+  {
+    "toolName": "update_task",
+    "operationId": "updateTask",
+    "method": "PATCH",
+    "path": "/tasks/{taskId}",
+    "summary": "Update a task",
+    "description": "Update a task\\nHTTP PATCH /tasks/{taskId}.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "taskId",
+        "name": "taskId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "todo",
+                "doing",
+                "done"
+              ]
+            },
+            "assignee": {
+              "type": "string"
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "taskId",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "taskId": "taskId-1",
+      "body": {
+        "title": "title-1",
+        "status": "todo",
+        "assignee": "assignee-1"
+      }
+    }
+  },
+  {
+    "toolName": "add_comment",
+    "operationId": "addComment",
+    "method": "POST",
+    "path": "/tasks/{taskId}/comments",
+    "summary": "Comment on a task",
+    "description": "Comment on a task\\nHTTP POST /tasks/{taskId}/comments.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "taskId",
+        "name": "taskId",
+        "in": "path",
+        "required": true
+      }
+    ],
+    "body": {
+      "contentType": "application/json",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "(path parameter)"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Request body (application/json)"
+        }
+      },
+      "required": [
+        "taskId",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "201",
+    "example": {
+      "taskId": "taskId-1",
+      "body": {
+        "text": "text-1"
+      }
+    }
+  },
+  {
+    "toolName": "get_current_user",
+    "operationId": "getCurrentUser",
+    "method": "GET",
+    "path": "/users/me",
+    "summary": "Current user",
+    "description": "Current user\\nHTTP GET /users/me.\\nAuth: basicAuth (credentials come from the server environment).",
+    "tags": [
+      "users"
+    ],
+    "params": [],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "basicAuth"
+      ]
+    ],
+    "scopes": {
+      "basicAuth": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "export_tasks",
+    "operationId": "exportTasks",
+    "method": "GET",
+    "path": "/export",
+    "summary": "Export tasks (api key in query)",
+    "description": "Export tasks (api key in query)\\nHTTP GET /export.\\nAuth: apiKeyQuery (credentials come from the server environment).",
+    "tags": [
+      "tasks"
+    ],
+    "params": [
+      {
+        "arg": "format",
+        "name": "format",
+        "in": "query",
+        "required": false
+      }
+    ],
+    "body": null,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "json",
+            "csv"
+          ],
+          "default": "json",
+          "description": "(query parameter)"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "security": [
+      [
+        "apiKeyQuery"
+      ]
+    ],
+    "scopes": {
+      "apiKeyQuery": []
+    },
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {}
+  },
+  {
+    "toolName": "request_token",
+    "operationId": "requestToken",
+    "method": "POST",
+    "path": "/auth/token",
+    "summary": "Exchange credentials for a session token (form-encoded)",
+    "description": "Exchange credentials for a session token (form-encoded)\\nHTTP POST /auth/token.\\nAuth: none.",
+    "tags": [
+      "users"
+    ],
+    "params": [],
+    "body": {
+      "contentType": "application/x-www-form-urlencoded",
+      "required": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "username",
+            "password"
+          ],
+          "description": "Request body (application/x-www-form-urlencoded)"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "security": [],
+    "scopes": {},
+    "pagination": null,
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "integer"
+        }
+      }
+    },
+    "successStatus": "200",
+    "example": {
+      "body": {
+        "username": "username-1",
+        "password": "password-1"
+      }
+    }
+  }
+];
+"
+`;
+
+exports[`code generation (all 3 samples) task-tracker.swagger2.json: snapshot of the generated manifest + README: readme 1`] = `
+"# Task Tracker API - MCP server
+
+Generated from an swagger2 spec (v2.3.0) by **MCP Generator**. 12 tools from 12 operations (one tool per operation).
+
+## Run
+\`\`\`bash
+npm install && npm run build
+API_BASE_URL=https://your-api npm start      # stdio MCP server
+\`\`\`
+
+## Claude Desktop / any MCP client config
+\`\`\`json
+{
+  "mcpServers": {
+    "task-tracker-api-mcp": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/task-tracker-api-mcp/dist/src/index.js"
+      ],
+      "env": {
+        "API_BASE_URL": "https://api.tasks.example.test/api/v2",
+        "BASIC_USERNAME": "...",
+        "BASIC_PASSWORD": "...",
+        "API_KEY_QUERY_API_KEY": "..."
+      }
+    }
+  }
+}
+\`\`\`
+
+## Authentication (environment variables)
+
+| Variable | Purpose |
+|---|---|
+| \`BASIC_USERNAME\` | basicAuth (http-basic) username |
+| \`BASIC_PASSWORD\` | basicAuth (http-basic) password |
+| \`API_KEY_QUERY_API_KEY\` | apiKeyQuery (apiKey) value |
+
+Other variables: \`API_BASE_URL\` (default \`https://api.tasks.example.test/api/v2\`), \`API_TIMEOUT_MS\` (default 15000).
+
+## Behaviour
+- Inputs are validated against the JSON Schema derived from the spec (ajv) before any request is made.
+- HTTP errors are mapped to structured MCP errors (\`bad_request\`, \`unauthenticated\`, \`forbidden\`, \`not_found\`, \`rate_limited\`, \`upstream_error\`, ...) with a hint.
+- Paginated operations append a \`pagination\` hint to the result with the arguments for the next page.
+
+## Mock API + tests
+\`npm run mock\` starts a spec-driven mock of the API (\`MOCK_PORT\`, prints \`MOCK_LISTENING <port>\`). \`npm test\` builds, then runs an MCP-client round trip over every tool against the mock.
+
+## Tools
+
+- \`list_projects\` - GET /projects - List projects (page pagination)
+- \`create_project\` - POST /projects - Create a project
+- \`get_project\` - GET /projects/{projectId} - Get a project
+- \`list_project_tasks\` - GET /projects/{projectId}/tasks - List tasks in a project
+- \`create_task\` - POST /projects/{projectId}/tasks - Create a task
+- \`get_task\` - GET /tasks/{taskId} - Get a task
+- \`delete_task\` - DELETE /tasks/{taskId} - Delete a task
+- \`update_task\` - PATCH /tasks/{taskId} - Update a task
+- \`add_comment\` - POST /tasks/{taskId}/comments - Comment on a task
+- \`get_current_user\` - GET /users/me - Current user
+- \`export_tasks\` - GET /export - Export tasks (api key in query)
+- \`request_token\` - POST /auth/token - Exchange credentials for a session token (form-encoded)
+"
+`;

@@ -1,0 +1,108 @@
+import http from 'node:http';
+import { API, AUTH, OPERATIONS } from '../src/manifest';
+import type { Operation } from '../src/types';
+
+/** Spec-driven mock of the API: validates auth/params/body, and synthesizes responses from the response schemas. */
+const basePath = new URL(API.baseUrl).pathname.replace(/\/$/, '');
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const routes = OPERATIONS.map((op) => ({
+  op,
+  re: new RegExp('^' + basePath + op.path.split(/\{[^}]+\}/).map(esc).join('([^/]+)') + '/?$'),
+  names: [...op.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]),
+})).sort((a, b) => a.names.length - b.names.length);
+
+function sample(schema: any, name: string, depth = 0, n = 2): any {
+  if (!schema || typeof schema !== 'object' || depth > 5) return null;
+  if (schema.example !== undefined) return schema.example;
+  if (schema.const !== undefined) return schema.const;
+  if (schema.enum?.length) return schema.enum[0];
+  if (schema.allOf) return Object.assign({}, ...schema.allOf.map((x: any) => sample(x, name, depth + 1, n)));
+  const alt = schema.oneOf?.[0] ?? schema.anyOf?.[0];
+  if (alt) return sample(alt, name, depth + 1, n);
+  const t = Array.isArray(schema.type) ? schema.type.find((x: string) => x !== 'null') : schema.type;
+  if (t === 'object' || (!t && schema.properties)) return Object.fromEntries(Object.entries<any>(schema.properties ?? {}).slice(0, 12).map(([k, v]) => [k, sample(v, k, depth + 1, n)]));
+  if (t === 'array') return Array.from({ length: n }, (_, i) => sample(schema.items, name, depth + 1, n));
+  if (t === 'integer') return 1;
+  if (t === 'number') return 1.5;
+  if (t === 'boolean') return true;
+  if (t === 'string') {
+    const f = schema.format;
+    return f === 'date-time' ? '2025-01-15T10:30:00Z' : f === 'date' ? '2025-01-15' : f === 'email' ? 'ada@example.test' : f === 'uri' ? 'https://example.test/' + name : f === 'uuid' ? '3f2b8c1e-5d4a-4e7b-9a10-2c6d8e9f0a1b' : /(^|_)id$|Id$/.test(name) ? 'id_1' : `${name}-sample`;
+  }
+  return null;
+}
+
+const issued = new Set<string>();
+const tokenPaths = new Map(AUTH.filter((a) => a.kind === 'oauth2-cc' && a.tokenUrl).map((a) => [new URL(a.tokenUrl!, 'http://x').pathname, a]));
+
+function authorize(op: Operation, headers: http.IncomingHttpHeaders, query: URLSearchParams): boolean {
+  if (!op.security.length) return true;
+  const ok = (name: string) => {
+    const s = AUTH.find((a) => a.name === name);
+    if (!s) return false;
+    const auth = String(headers.authorization || '');
+    switch (s.kind) {
+      case 'apiKey': return s.in === 'header' ? !!headers[s.keyName!.toLowerCase()] : s.in === 'query' ? !!query.get(s.keyName!) : String(headers.cookie || '').includes(s.keyName + '=');
+      case 'http-bearer': return /^Bearer .+/.test(auth);
+      case 'http-basic': return /^Basic .+/.test(auth);
+      case 'oauth2-cc': return /^Bearer .+/.test(auth) && issued.has(auth.slice(7));
+      default: return false;
+    }
+  };
+  return op.security.some((alt) => alt.every(ok));
+}
+
+export function createMockServer() {
+  const requests: any[] = [];
+  const send = (res: http.ServerResponse, status: number, body: unknown) => { const b = status === 204 ? '' : JSON.stringify(body); res.writeHead(status, { 'content-type': 'application/json' }).end(b); };
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://mock');
+    let raw = '';
+    for await (const c of req) raw += c;
+    if (url.pathname === '/__mock/requests') return send(res, 200, requests);
+    requests.push({ ts: Date.now(), method: req.method, path: url.pathname + url.search, auth: req.headers.authorization ? String(req.headers.authorization).split(' ')[0] : undefined });
+    if (requests.length > 100) requests.shift();
+    const tp = tokenPaths.get(url.pathname);
+    if (tp && req.method === 'POST') {
+      if (!/^Basic .+/.test(String(req.headers.authorization || '')) && !/client_id=/.test(raw)) return send(res, 401, { error: 'invalid_client' });
+      const t = 'mock-token-' + (issued.size + 1);
+      issued.add(t);
+      return send(res, 200, { access_token: t, token_type: 'Bearer', expires_in: 3600 });
+    }
+    const hit = routes.find((r) => r.op.method === req.method && r.re.test(url.pathname));
+    if (!hit) return send(res, 404, { message: 'no such route in the spec: ' + req.method + ' ' + url.pathname });
+    const { op } = hit;
+    if (!authorize(op, req.headers, url.searchParams)) return send(res, 401, { message: 'missing or invalid credentials' });
+    const m = hit.re.exec(url.pathname)!;
+    const pathVals = Object.fromEntries(hit.names.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
+    for (const p of op.params) {
+      const sch = op.inputSchema.properties?.[p.arg] ?? {};
+      const v = p.in === 'query' ? url.searchParams.get(p.name) : p.in === 'header' ? (req.headers[p.name.toLowerCase()] as string | undefined) : p.in === 'path' ? pathVals[p.name] : undefined;
+      if (p.required && p.in !== 'path' && v == null) return send(res, 400, { message: `missing required ${p.in} parameter ${p.name}` });
+      if (v != null && sch.enum && !sch.enum.map(String).includes(v)) return send(res, 400, { message: `invalid value for ${p.name}` });
+    }
+    if (Object.values(pathVals).some((v) => v.startsWith('missing'))) return send(res, 404, { message: 'resource not found' });
+    let body: any;
+    if (op.body) {
+      if (raw) {
+        try { body = /json/.test(String(req.headers['content-type'])) ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw)); } catch { return send(res, 400, { message: 'malformed body' }); }
+      } else if (op.body.required) return send(res, 400, { message: 'request body required' });
+    }
+    const status = Number(op.successStatus || 200);
+    if (status === 204) return send(res, 204, null);
+    const limit = Number(url.searchParams.get('limit') || url.searchParams.get('per_page') || 2);
+    let out = sample(op.responseSchema, 'value', 0, Math.max(1, Math.min(limit, 3)));
+    if (out && typeof out === 'object' && !Array.isArray(out)) {
+      if (body && typeof body === 'object') Object.assign(out, body);
+      for (const [k, v] of Object.entries(pathVals)) if (k in out) out[k] = v;
+      if (op.pagination) {
+        for (const k of ['limit', 'offset', 'page', 'per_page']) if (k in out && url.searchParams.get(k)) out[k] = Number(url.searchParams.get(k));
+        if ('total' in out) out.total = 5;
+        for (const k of ['next_cursor', 'nextCursor']) if (k in out) out[k] = url.searchParams.get('cursor') ? null : 'cursor_page_2';
+        if ('total_pages' in out) out.total_pages = 3;
+      }
+    }
+    send(res, status, out);
+  });
+  return Object.assign(server, { requests });
+}

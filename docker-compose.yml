@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    ports: ["8620:8620"]
+    volumes: ["gen-data:/app/data"]
+    environment:
+      JWT_SECRET: change-me-in-real-deployments
+      CORS_ORIGINS: http://localhost:3620
+  web:
+    build:
+      context: ./web
+      args: { NEXT_PUBLIC_API_URL: http://localhost:8620 }
+    ports: ["3620:3620"]
+    depends_on: [backend]
+volumes:
+  gen-data: {}

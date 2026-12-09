@@ -1,0 +1,107 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Task Tracker API", "version": "2.3.0", "description": "Projects, tasks and comments (Swagger 2.0 sample written for this project)." },
+  "host": "api.tasks.example.test",
+  "basePath": "/api/v2",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "basicAuth": { "type": "basic" },
+    "apiKeyQuery": { "type": "apiKey", "in": "query", "name": "api_key" }
+  },
+  "security": [{ "basicAuth": [] }],
+  "paths": {
+    "/projects": {
+      "get": {
+        "operationId": "listProjects", "tags": ["projects"], "summary": "List projects (page pagination)",
+        "parameters": [
+          { "name": "page", "in": "query", "type": "integer", "minimum": 1, "default": 1 },
+          { "name": "per_page", "in": "query", "type": "integer", "minimum": 1, "maximum": 100, "default": 25 }
+        ],
+        "responses": { "200": { "description": "OK", "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/definitions/Project" } }, "page": { "type": "integer" }, "per_page": { "type": "integer" }, "total_pages": { "type": "integer" } } } } }
+      },
+      "post": {
+        "operationId": "createProject", "tags": ["projects"], "summary": "Create a project",
+        "parameters": [{ "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/NewProject" } }],
+        "responses": { "201": { "description": "Created", "schema": { "$ref": "#/definitions/Project" } } }
+      }
+    },
+    "/projects/{projectId}": {
+      "get": {
+        "operationId": "getProject", "tags": ["projects"], "summary": "Get a project",
+        "parameters": [{ "name": "projectId", "in": "path", "required": true, "type": "string" }],
+        "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/Project" } } }
+      }
+    },
+    "/projects/{projectId}/tasks": {
+      "get": {
+        "operationId": "listProjectTasks", "tags": ["tasks"], "summary": "List tasks in a project",
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "type": "string" },
+          { "name": "status", "in": "query", "type": "string", "enum": ["todo", "doing", "done"] },
+          { "name": "page", "in": "query", "type": "integer", "default": 1 },
+          { "name": "per_page", "in": "query", "type": "integer", "default": 25 }
+        ],
+        "responses": { "200": { "description": "OK", "schema": { "type": "array", "items": { "$ref": "#/definitions/Task" } } } }
+      },
+      "post": {
+        "operationId": "createTask", "tags": ["tasks"], "summary": "Create a task",
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "type": "string" },
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/NewTask" } }
+        ],
+        "responses": { "201": { "description": "Created", "schema": { "$ref": "#/definitions/Task" } } }
+      }
+    },
+    "/tasks/{taskId}": {
+      "parameters": [{ "name": "taskId", "in": "path", "required": true, "type": "string" }],
+      "get": { "operationId": "getTask", "tags": ["tasks"], "summary": "Get a task", "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/Task" } } } },
+      "patch": {
+        "operationId": "updateTask", "tags": ["tasks"], "summary": "Update a task",
+        "parameters": [{ "name": "body", "in": "body", "required": true, "schema": { "type": "object", "properties": { "title": { "type": "string" }, "status": { "type": "string", "enum": ["todo", "doing", "done"] }, "assignee": { "type": "string" } } } }],
+        "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/Task" } } }
+      },
+      "delete": { "operationId": "deleteTask", "tags": ["tasks"], "summary": "Delete a task", "responses": { "204": { "description": "Deleted" } } }
+    },
+    "/tasks/{taskId}/comments": {
+      "post": {
+        "operationId": "addComment", "tags": ["tasks"], "summary": "Comment on a task",
+        "parameters": [
+          { "name": "taskId", "in": "path", "required": true, "type": "string" },
+          { "name": "body", "in": "body", "required": true, "schema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "minLength": 1 } } } }
+        ],
+        "responses": { "201": { "description": "Created", "schema": { "type": "object", "properties": { "id": { "type": "string" }, "text": { "type": "string" } } } } }
+      }
+    },
+    "/users/me": {
+      "get": { "operationId": "getCurrentUser", "tags": ["users"], "summary": "Current user", "responses": { "200": { "description": "OK", "schema": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "email": { "type": "string" } } } } } }
+    },
+    "/export": {
+      "get": {
+        "operationId": "exportTasks", "tags": ["tasks"], "summary": "Export tasks (api key in query)",
+        "security": [{ "apiKeyQuery": [] }],
+        "parameters": [{ "name": "format", "in": "query", "type": "string", "enum": ["json", "csv"], "default": "json" }],
+        "responses": { "200": { "description": "OK", "schema": { "type": "object", "properties": { "url": { "type": "string" }, "format": { "type": "string" } } } } }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "operationId": "requestToken", "tags": ["users"], "summary": "Exchange credentials for a session token (form-encoded)",
+        "security": [],
+        "consumes": ["application/x-www-form-urlencoded"],
+        "parameters": [
+          { "name": "username", "in": "formData", "required": true, "type": "string" },
+          { "name": "password", "in": "formData", "required": true, "type": "string" }
+        ],
+        "responses": { "200": { "description": "OK", "schema": { "type": "object", "properties": { "token": { "type": "string" }, "expires_in": { "type": "integer" } } } } }
+      }
+    }
+  },
+  "definitions": {
+    "NewProject": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "description": { "type": "string" } } },
+    "Project": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "description": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" } } },
+    "NewTask": { "type": "object", "required": ["title"], "properties": { "title": { "type": "string" }, "status": { "type": "string", "enum": ["todo", "doing", "done"] }, "dueDate": { "type": "string", "format": "date" }, "labels": { "type": "array", "items": { "type": "string" } } } },
+    "Task": { "type": "object", "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "status": { "type": "string", "enum": ["todo", "doing", "done"] }, "dueDate": { "type": "string", "format": "date" }, "labels": { "type": "array", "items": { "type": "string" } } } }
+  }
+}

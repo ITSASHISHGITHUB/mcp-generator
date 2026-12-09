@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { createMockServer } from '../mock/mock-server';
+import { API, AUTH, GROUPS, MODE, OPERATIONS } from '../src/manifest';
+
+const mock = createMockServer();
+let base = '';
+const credEnv = () => {
+  const e: Record<string, string> = {};
+  for (const a of AUTH) for (const [k, v] of Object.entries(a.env)) if (v && !/URL|SCOPES/.test(v) && !(a.kind === 'oauth2-cc' && k === 'token')) e[v] = 'test-' + v.toLowerCase();
+  return e;
+};
+async function connect(env: Record<string, string>) {
+  const c = new Client({ name: 'generated-test', version: '1.0.0' });
+  await c.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(__dirname, '../src/index.js')], env: { API_BASE_URL: base, ...env } }));
+  return c;
+}
+const parse = (r: any) => JSON.parse(r.content[0].text);
+const call = (c: Client, op: (typeof OPERATIONS)[number], args: any) =>
+  MODE === 'operation' ? c.callTool({ name: op.toolName, arguments: args }) : c.callTool({ name: GROUPS.find((g) => g.operations.includes(op.toolName))!.name, arguments: { operation: op.toolName, arguments: args } });
+
+describe(`${API.title} MCP server`, () => {
+  let client: Client;
+  before(async () => {
+    await new Promise<void>((r) => mock.listen(0, '127.0.0.1', () => r()));
+    base = `http://127.0.0.1:${(mock.address() as any).port}${new URL(API.baseUrl).pathname.replace(/\/$/, '')}`;
+    client = await connect(credEnv());
+  });
+  after(async () => { await client.close(); mock.close(); });
+
+  test('lists one tool per operation (or per group)', async () => {
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, MODE === 'operation' ? OPERATIONS.length : GROUPS.length);
+  });
+
+  for (const op of OPERATIONS) {
+    test(`${op.method} ${op.path} -> ${op.toolName} succeeds against the mock API`, async () => {
+      const r: any = await call(client, op, op.example);
+      assert.ok(!r.isError, r.content[0].text);
+      assert.ok('status' in parse(r));
+    });
+  }
+
+  test('rejects invalid arguments before calling the API', async () => {
+    const op = OPERATIONS[0];
+    const r: any = await call(client, op, { definitely_not_a_param: 1 });
+    assert.equal(r.isError, true);
+    assert.equal(parse(r).error.kind, 'invalid_arguments');
+  });
+
+  test('maps HTTP 404 to a not_found error', async () => {
+    const op = OPERATIONS.find((o) => o.method === 'GET' && o.params.some((p) => p.in === 'path'));
+    if (!op) return;
+    const args = { ...op.example } as Record<string, unknown>;
+    for (const p of op.params.filter((x) => x.in === 'path')) args[p.arg] = 'missing-1';
+    const r: any = await call(client, op, args);
+    assert.equal(r.isError, true);
+    assert.equal(parse(r).error.kind, 'not_found');
+  });
+
+  test('fails fast with a helpful message when credentials are not configured', async () => {
+    const op = OPERATIONS.find((o) => o.security.length > 0);
+    if (!op) return;
+    const c = await connect({});
+    try {
+      const r: any = await call(c, op, op.example);
+      assert.equal(r.isError, true);
+      assert.equal(parse(r).error.kind, 'missing_credentials');
+    } finally { await c.close(); }
+  });
+});

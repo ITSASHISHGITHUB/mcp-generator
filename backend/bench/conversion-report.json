@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-12-09T07:20:59.847Z",
+  "node": "v22.23.5",
+  "conversionRate": 1,
+  "toolCallSuccessRate": 1,
+  "total": {
+    "specs": 3,
+    "operationsTotal": 35,
+    "operationsConverted": 35,
+    "callsAttempted": 70,
+    "callsSucceeded": 70
+  },
+  "rows": [
+    {
+      "spec": "pet-adoption",
+      "format": "openapi3.0",
+      "grouping": "operation",
+      "operationsTotal": 10,
+      "operationsConverted": 10,
+      "tools": 10,
+      "callsAttempted": 10,
+      "callsSucceeded": 10,
+      "failures": [],
+      "generationMs": 85,
+      "generatedFiles": 12,
+      "generatedLoc": 1447
+    },
+    {
+      "spec": "pet-adoption",
+      "format": "openapi3.0",
+      "grouping": "tag",
+      "operationsTotal": 10,
+      "operationsConverted": 10,
+      "tools": 3,
+      "callsAttempted": 10,
+      "callsSucceeded": 10,
+      "failures": [],
+      "generationMs": 65,
+      "generatedFiles": 12,
+      "generatedLoc": 1476
+    },
+    {
+      "spec": "task-tracker",
+      "format": "swagger2",
+      "grouping": "operation",
+      "operationsTotal": 12,
+      "operationsConverted": 12,
+      "tools": 12,
+      "callsAttempted": 12,
+      "callsSucceeded": 12,
+      "failures": [],
+      "generationMs": 78,
+      "generatedFiles": 12,
+      "generatedLoc": 1518
+    },
+    {
+      "spec": "task-tracker",
+      "format": "swagger2",
+      "grouping": "tag",
+      "operationsTotal": 12,
+      "operationsConverted": 12,
+      "tools": 3,
+      "callsAttempted": 12,
+      "callsSucceeded": 12,
+      "failures": [],
+      "generationMs": 84,
+      "generatedFiles": 12,
+      "generatedLoc": 1549
+    },
+    {
+      "spec": "billing",
+      "format": "openapi3.1",
+      "grouping": "operation",
+      "operationsTotal": 13,
+      "operationsConverted": 13,
+      "tools": 13,
+      "callsAttempted": 13,
+      "callsSucceeded": 13,
+      "failures": [],
+      "generationMs": 69,
+      "generatedFiles": 12,
+      "generatedLoc": 1817
+    },
+    {
+      "spec": "billing",
+      "format": "openapi3.1",
+      "grouping": "tag",
+      "operationsTotal": 13,
+      "operationsConverted": 13,
+      "tools": 4,
+      "callsAttempted": 13,
+      "callsSucceeded": 13,
+      "failures": [],
+      "generationMs": 55,
+      "generatedFiles": 12,
+      "generatedLoc": 1855
+    }
+  ]
+}

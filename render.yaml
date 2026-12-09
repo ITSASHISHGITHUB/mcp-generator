@@ -1,0 +1,29 @@
+# Render blueprint: backend only (free plan, 512 MB RAM). The web app is deployed to Vercel with root directory `web`.
+services:
+  - type: web
+    name: mcp-generator-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/main.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: CORS_ORIGINS
+        value: https://mcp-generator.vercel.app,http://localhost:3620
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        value: admin-demo   # DEMO ONLY - public on the login page
+      - key: OPERATOR_PASSWORD
+        value: dev-demo     # DEMO ONLY (role: developer)
+      - key: VIEWER_PASSWORD
+        value: viewer-demo  # DEMO ONLY
+      - key: PLAYGROUND_MAX_SESSIONS
+        value: "2"   # each session = mock API + generated MCP server child (~100 MB)
